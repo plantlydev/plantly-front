@@ -37,6 +37,31 @@ const verifyFailure = (id, title, mock, note) => ({
   note: `${note} (응답은 가짜 — 실제 인증 시도 횟수를 쓰지 않는다)`,
 });
 
+/** 소셜 로그인 실패로 돌아온 로그인 화면. 코드는 백엔드 SocialLoginErrorCode·SocialSignupErrorCode 상수명 */
+const socialLoginError = (id, title, code) => ({
+  id: `login-social-${id}`,
+  group: "로그인",
+  title,
+  account: "anon",
+  path: `/login?error=${code}`,
+  note: `백엔드가 ?error=${code} 로 돌려보낸 상태`,
+});
+
+const PENDING = "**/api/v1/auth/social/pending";
+
+/** 소셜 가입 대기 응답(GET /auth/social/pending). 동의 항목은 백엔드 ConsentType 순서·필수 여부 그대로 */
+const pending = (provider, name) => ({
+  provider,
+  email: provider === "NAVER" ? "newcomer@naver.com" : "newcomer@gmail.com",
+  name,
+  consents: [
+    { type: "AGE_OVER_14", required: true, version: "v1" },
+    { type: "TERMS_OF_SERVICE", required: true, version: "v1" },
+    { type: "PRIVACY_COLLECTION", required: true, version: "v1" },
+    { type: "MARKETING", required: false, version: "v1" },
+  ],
+});
+
 const resumeDraft = (number) => async (page) => {
   await page.getByRole("button", { name: "이어서 작성하기" }).click();
 };
@@ -83,7 +108,13 @@ export const SCENARIOS = [
   { id: "detail-404", group: "기업 상세(공개)", title: "비공개 회사(404)", account: "anon", path: "/companies/2" },
 
   // ── 로그인 ──
-  { id: "login", group: "로그인", title: "기본", account: "anon", path: "/login" },
+  // 운영 로그인은 소셜(네이버·Google) 버튼뿐이다. 아래 이메일 폼은 로컬 개발 전용(NEXT_PUBLIC_LOCAL_LOGIN=true)이라
+  // 캡처에 함께 찍힌다. 소셜 로그인 실패 안내는 백엔드가 붙여 주는 ?error= 코드로 그대로 재현한다(서버 호출 없음).
+  { id: "login", group: "로그인", title: "기본", account: "anon", path: "/login", note: "이메일 폼은 로컬 개발 전용 — 운영 화면에는 소셜 버튼만 있다" },
+  socialLoginError("suspended", "소셜 · 정지 계정", "ACCOUNT_SUSPENDED"),
+  socialLoginError("email-in-use", "소셜 · 다른 방법으로 가입된 이메일", "EMAIL_IN_USE"),
+  socialLoginError("signup-expired", "소셜 · 가입 시간 만료", "SIGNUP_SESSION_EXPIRED"),
+  socialLoginError("failed", "소셜 · 그 밖의 실패", "SOCIAL_LOGIN_FAILED"),
   {
     id: "login-wrong",
     group: "로그인",
@@ -107,6 +138,56 @@ export const SCENARIOS = [
       await page.fill("#password", "Password1!");
       await page.click('button[type="submit"]');
     },
+    note: "이메일 폼(로컬 개발 전용)으로 확인한 정지 계정",
+  },
+
+  // ── 소셜 가입 ──
+  // 실제로는 소셜 로그인 뒤 백엔드 세션의 "가입 대기 정보"로 열리는 화면이다. 캡처에서는 그 조회 응답을 지어 연다.
+  // 가입 대기 정보가 없으면(만료) 로그인 화면의 "소셜 · 가입 시간 만료" 상태로 넘어간다.
+  {
+    id: "signup-social",
+    group: "소셜 가입",
+    title: "네이버 · 처음 연 상태",
+    account: "anon",
+    path: "/signup/social",
+    mocks: { [PENDING]: { method: "GET", ...ok(pending("NAVER", "홍길동")) } },
+    note: "가입 대기 응답은 가짜",
+  },
+  {
+    id: "signup-social-agreed",
+    group: "소셜 가입",
+    title: "네이버 · 전체 동의",
+    account: "anon",
+    path: "/signup/social",
+    mocks: { [PENDING]: { method: "GET", ...ok(pending("NAVER", "홍길동")) } },
+    action: (page) => page.getByText("전체 동의").click(),
+    note: "가입 버튼이 켜진 상태 — 누르지는 않는다",
+  },
+  {
+    id: "signup-social-name",
+    group: "소셜 가입",
+    title: "Google · 이름 입력 필요",
+    account: "anon",
+    path: "/signup/social",
+    mocks: { [PENDING]: { method: "GET", ...ok(pending("GOOGLE", null)) } },
+    note: "제공자가 이름을 주지 않은 경우 — 가입 대기 응답은 가짜",
+  },
+  {
+    id: "signup-social-error",
+    group: "소셜 가입",
+    title: "가입 실패 안내",
+    account: "anon",
+    path: "/signup/social",
+    mocks: {
+      [PENDING]: { method: "GET", ...ok(pending("GOOGLE", null)) },
+      "**/api/v1/auth/social/signup": { method: "POST", ...fail(400, "NAME_REQUIRED", "이름을 입력해 주세요.") },
+    },
+    action: async (page) => {
+      await page.fill("#name", "김");
+      await page.getByText("전체 동의").click();
+      await page.getByRole("button", { name: /가입/ }).last().click();
+    },
+    note: "서버가 거절한 경우의 안내 자리 — 응답은 가짜(실제로 가입하지 않는다)",
   },
 
   // ── 내 기업 ──

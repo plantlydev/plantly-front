@@ -35,6 +35,11 @@
   --color-danger-soft: #fff8f7; /* 오류 칸·실패 타일 바탕 */
   --color-danger-ink: #9d2a22; /* 배너 안 오류 링크처럼 흰 바탕 위 작은 빨간 글자 */
   --color-field: #f6f7f9; /* 읽기 전용·잠긴 칸 바탕 */
+
+  /* 주의(오류는 아닌 상태). 관리자 회원 화면의 "정지" 배지가 처음 쓴다 — 파랑과 명도가 달라 색맹에서도 구분된다 */
+  --color-warn-soft: #fff4e5;
+  --color-warn-line: #f5c57a;
+  --color-warn-ink: #8a3a00;
 }
 
 /*

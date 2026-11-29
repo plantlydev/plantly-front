@@ -7,6 +7,9 @@ import type {
   AdminCompanyFlagsRequest,
   AdminCompanyQuery,
   AdminCompanySummary,
+  AdminUserDetail,
+  AdminUserQuery,
+  AdminUserSummary,
   CompanyCreateRequest,
   CompanyDetailResponse,
   CompanyUpdateRequest,
@@ -21,6 +24,44 @@ import type {
  */
 export function createAdminCompany(payload: CompanyCreateRequest) {
   return api.post<IdResponse>("/admin/companies", payload);
+}
+
+/**
+ * 관리자 회원 목록(가입 최신순). keyword 는 이메일 또는 이름 부분일치, 100자 넘으면 400.
+ * **부를 때마다 감사 로그에 남는다**(조회한 회원 id 목록) — 입력할 때마다 부르지 말고 검색을 제출할 때만 부른다.
+ */
+export function listAdminUsers(query: AdminUserQuery = {}, signal?: AbortSignal) {
+  return api.get<PageResponse<AdminUserSummary>>("/admin/users", { ...query }, signal);
+}
+
+/** 관리자 회원 상세. 없는 회원은 404 `USER_NOT_FOUND`. **이 조회도 감사 로그에 남는다**(대상 회원 id). */
+export function getAdminUser(id: number, signal?: AbortSignal) {
+  return api.get<AdminUserDetail>(`/admin/users/${id}`, undefined, signal);
+}
+
+/**
+ * 회원 상세의 "목록으로"가 돌아갈 주소. 목록이 마지막으로 보인 주소(검색어·페이지 포함)를 탭 단위로 기억해 둔다.
+ * `router.back()` 대신 이걸 쓰는 이유: 클라이언트 이동에서는 `document.referrer` 가 갱신되지 않아 "목록에서 왔는지"를
+ * 알 수 없고, 상세를 새 탭이나 주소로 바로 연 경우 back 은 사이트 밖으로 나간다.
+ */
+const ADMIN_USERS_LIST_KEY = "plantly:admin-users-list";
+export const ADMIN_USERS_BASE = "/admin/users";
+
+export function rememberAdminUsersList(url: string) {
+  try {
+    sessionStorage.setItem(ADMIN_USERS_LIST_KEY, url);
+  } catch {
+    // 저장소를 못 쓰는 환경(사생활 보호 모드 등)이면 기본 목록으로 돌아가면 된다.
+  }
+}
+
+export function lastAdminUsersList() {
+  try {
+    const url = sessionStorage.getItem(ADMIN_USERS_LIST_KEY);
+    return url?.startsWith(ADMIN_USERS_BASE) ? url : ADMIN_USERS_BASE;
+  } catch {
+    return ADMIN_USERS_BASE;
+  }
 }
 
 /** 관리자 목록. 필터가 없으면 삭제·비공개까지 전부, 최신 등록순. */

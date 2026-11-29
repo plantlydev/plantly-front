@@ -361,6 +361,26 @@ export function RefreshIcon(props: IconProps) {
   );
 }
 
+/** 없는 회원 — 관리자 회원 상세의 404 */
+export function UserXIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 21c1-4 4-6 8-6s7 2 8 6M17 4l4 4M21 4l-4 4" />
+    </Svg>
+  );
+}
+
+/** 회원 여럿 — 관리자 회원 목록의 빈 상태 */
+export function UsersIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <circle cx="9" cy="8" r="3.5" />
+      <path d="M3 20c.8-3.4 3.2-5 6-5s5.2 1.6 6 5M16 4.5a3.5 3.5 0 0 1 0 7M18 15c1.6.6 2.6 2.2 3 5" />
+    </Svg>
+  );
+}
+
 /** 로그인해야 보이는 값 — 자물쇠 */
 export function LockIcon(props: IconProps) {
   return (

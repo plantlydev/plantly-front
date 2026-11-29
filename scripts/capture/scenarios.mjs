@@ -311,6 +311,33 @@ export const SCENARIOS = [
   { id: "admin-edit-c01", group: "관리자 기업 수정", title: "C01 국세청 인증 회사", account: "admin", path: "/admin/companies/1/edit" },
   { id: "admin-edit-c05", group: "관리자 기업 수정", title: "C05 미인증(신원 직접 수정)", account: "admin", path: "/admin/companies/5/edit" },
   { id: "admin-new", group: "관리자 기업 등록", title: "작성", account: "admin", path: "/admin/companies/new" },
+  // ── 관리자 회원 목록 (조회마다 감사 로그 1행이 쌓인다) ──
+  { id: "admin-users", group: "관리자 회원 목록", title: "전체", account: "admin", path: "/admin/users" },
+  { id: "admin-users-page2", group: "관리자 회원 목록", title: "범위 밖 페이지(시드 7명) → 1페이지로", account: "admin", path: "/admin/users?page=2" },
+  { id: "admin-users-search", group: "관리자 회원 목록", title: "검색 owner", account: "admin", path: "/admin/users?q=owner" },
+  { id: "admin-users-noresult", group: "관리자 회원 목록", title: "검색 결과 없음", account: "admin", path: "/admin/users?q=zzzz-no-such-user" },
+  { id: "admin-users-too-long", group: "관리자 회원 목록", title: "검색어 100자 초과(400)", account: "admin", path: `/admin/users?q=${"a".repeat(101)}` },
+  { id: "admin-users-member", group: "관리자 회원 목록", title: "MEMBER 접근", account: "owner1", path: "/admin/users" },
+  // ── 관리자 회원 상세 (조회마다 감사 로그 1행). 시드 id: 1 owner1 · 4 suspended · 5 admin · 10·11 탈퇴. 시드는 전부 자체 가입 ──
+  { id: "admin-user-detail-owner1", group: "관리자 회원 상세", title: "자체 가입 회원", account: "admin", path: "/admin/users/1" },
+  { id: "admin-user-detail-suspended", group: "관리자 회원 상세", title: "정지 회원", account: "admin", path: "/admin/users/4" },
+  { id: "admin-user-detail-admin", group: "관리자 회원 상세", title: "관리자", account: "admin", path: "/admin/users/5" },
+  { id: "admin-user-detail-withdrawn", group: "관리자 회원 상세", title: "탈퇴 회원(가입 경로 알 수 없음)", account: "admin", path: "/admin/users/11" },
+  { id: "admin-user-detail-missing", group: "관리자 회원 상세", title: "없는 회원(404)", account: "admin", path: "/admin/users/999999" },
+  { id: "admin-user-detail-invalid", group: "관리자 회원 상세", title: "정수 아닌 주소(요청 안 함)", account: "admin", path: "/admin/users/abc" },
+  { id: "admin-user-detail-member", group: "관리자 회원 상세", title: "MEMBER 접근", account: "owner1", path: "/admin/users/1" },
+  {
+    id: "admin-user-detail-back",
+    group: "관리자 회원 상세",
+    title: "검색 → 상세 → 목록으로 (검색 유지)",
+    account: "admin",
+    path: "/admin/users?q=owner",
+    action: async (page) => {
+      await page.getByRole("link", { name: /owner1@plantly\.local/ }).first().click();
+      await page.getByRole("link", { name: "목록으로" }).click();
+      await page.waitForURL(/\/admin\/users\?q=owner$/);
+    },
+  },
   {
     id: "admin-new-errors",
     group: "관리자 기업 등록",

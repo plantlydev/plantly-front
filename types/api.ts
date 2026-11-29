@@ -88,6 +88,16 @@ export type ProfileResponse = {
   createdAt: string; // ISO-8601 LocalDateTime
 };
 
+/**
+ * 내 정보 수정 요청(`PATCH /users/me`). 보낸 필드만 고친다 — 생략 = 그대로.
+ * 닉네임·휴대폰은 `""` 를 보내면 비운다. 이름은 필수라 `""` 는 400 이다.
+ */
+export type UpdateProfileRequest = {
+  name?: string;
+  nickname?: string;
+  phone?: string;
+};
+
 // ===== 소셜 가입 =====
 
 export type SocialProvider = "NAVER" | "GOOGLE";

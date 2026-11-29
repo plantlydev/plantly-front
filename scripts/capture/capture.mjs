@@ -8,6 +8,11 @@
  * 전제: 프론트(npm run dev, :3000)와 백엔드(local,seed, :8080)가 떠 있다.
  * 결과: captures/<날짜-시각>/  (gitignore)
  *
+ * **찍히는 것은 로컬 개발 화면이다.** 시드 계정으로 들어가려고 이메일 로그인 API 를 쓰므로 백엔드는
+ * app.auth.local-login-enabled=true(application-local.properties), 프론트는 NEXT_PUBLIC_LOCAL_LOGIN=true(.env.local)
+ * 여야 한다. 그래서 로그인 화면에 운영에는 없는 이메일 폼이, 바닥글에 "개발용 로컬 환경"이 함께 찍힌다.
+ * 나머지 화면은 운영과 같은 코드지만 데이터는 로컬 시드다. 운영은 소셜 전용이라 이 스크립트로는 로그인할 수 없다.
+ *
  * **쓰기 요청은 전부 막는다.** GET 이 아닌 /api 요청은 로그인 외에 서버로 나가지 않는다. 서버에 써야 나오는 상태
  * (인증 실패 배너·발행 완료)는 scenarios.mjs 의 mocks 로 응답을 지어 보여 준다. 캡처를 몇 번 돌려도 로컬 DB 와
  * 하루 인증 시도 횟수가 그대로다.

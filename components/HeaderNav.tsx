@@ -71,16 +71,17 @@ export default function HeaderNav() {
       ) : user ? (
         <div className="flex items-center gap-2.5">
           {/* 관리자에게만 보인다. 숨기는 건 화면 편의이고, 막는 건 서버다(관리자 API 는 MEMBER 에게 403). */}
+          {/* 메뉴가 둘이라 각자 자기 구역에서만 칠한다("/admin" 전체로 판정하면 둘이 같이 켜진다). */}
           {user.userRole === "ADMIN" && (
-            <Link
-              href="/admin/companies"
-              aria-current={pathname.startsWith("/admin") ? "page" : undefined}
-              className={`hidden rounded-lg px-2.5 py-1.5 text-sm whitespace-nowrap no-underline sm:inline-flex ${
-                pathname.startsWith("/admin") ? "bg-brand-100 font-medium text-brand" : "text-ink hover:text-brand"
-              }`}
-            >
-              기업 관리
-            </Link>
+            <div className="mr-1.5 hidden items-center gap-1 border-r border-line pr-3 sm:flex">
+              <span className="kick mr-1 text-brand-700">Admin</span>
+              <AdminLink href="/admin/companies" active={pathname.startsWith("/admin/companies")}>
+                기업 관리
+              </AdminLink>
+              <AdminLink href="/admin/users" active={pathname.startsWith("/admin/users")}>
+                회원 관리
+              </AdminLink>
+            </div>
           )}
           {/* 좁은 화면에서도 남긴다(아이콘만) — 소유자가 자기 기업으로 돌아오는 유일한 길이다. */}
           <Link
@@ -133,5 +134,19 @@ export default function HeaderNav() {
         </Link>
       )}
     </>
+  );
+}
+
+function AdminLink({ href, active, children }: { href: string; active: boolean; children: React.ReactNode }) {
+  return (
+    <Link
+      href={href}
+      aria-current={active ? "page" : undefined}
+      className={`rounded-lg px-2 py-1.5 text-sm whitespace-nowrap no-underline ${
+        active ? "font-medium text-brand" : "text-ink hover:text-brand"
+      }`}
+    >
+      {children}
+    </Link>
   );
 }

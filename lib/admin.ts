@@ -7,6 +7,8 @@ import type {
   AdminCompanyFlagsRequest,
   AdminCompanyQuery,
   AdminCompanySummary,
+  AdminUserQuery,
+  AdminUserSummary,
   CompanyCreateRequest,
   CompanyDetailResponse,
   CompanyUpdateRequest,
@@ -21,6 +23,14 @@ import type {
  */
 export function createAdminCompany(payload: CompanyCreateRequest) {
   return api.post<IdResponse>("/admin/companies", payload);
+}
+
+/**
+ * 관리자 회원 목록(가입 최신순). keyword 는 이메일 또는 이름 부분일치, 100자 넘으면 400.
+ * **부를 때마다 감사 로그에 남는다**(조회한 회원 id 목록) — 입력할 때마다 부르지 말고 검색을 제출할 때만 부른다.
+ */
+export function listAdminUsers(query: AdminUserQuery = {}, signal?: AbortSignal) {
+  return api.get<PageResponse<AdminUserSummary>>("/admin/users", { ...query }, signal);
 }
 
 /** 관리자 목록. 필터가 없으면 삭제·비공개까지 전부, 최신 등록순. */

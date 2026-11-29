@@ -493,6 +493,28 @@ export type AdminCompanySummary = CardCompany & {
   industryNames: string[];
 };
 
+/** 관리자 회원 목록 한 줄(`GET /admin/users`). 탈퇴 회원은 이메일·이름이 익명화돼 온다 */
+export type AdminUserSummary = {
+  id: number;
+  email: string;
+  name: string;
+  /** 소셜 가입자는 null */
+  phone: string | null;
+  createdAt: string; // ISO-8601 LocalDateTime
+  userRole: UserRole;
+  userStatus: UserStatus;
+};
+
+/**
+ * 관리자 회원 목록 조건. keyword 는 이메일 또는 이름 부분일치(대소문자 무시, 최대 100자) — 비우면 전체.
+ * 정렬은 가입 최신순 고정이다.
+ */
+export type AdminUserQuery = {
+  keyword?: string;
+  page?: number;
+  size?: number;
+};
+
 /** 관리자 목록 필터. 불리언은 생략 = 상관없음, true/false = 그 값만 */
 export type AdminCompanyQuery = {
   verified?: boolean;

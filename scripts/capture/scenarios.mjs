@@ -311,6 +311,13 @@ export const SCENARIOS = [
   { id: "admin-edit-c01", group: "관리자 기업 수정", title: "C01 국세청 인증 회사", account: "admin", path: "/admin/companies/1/edit" },
   { id: "admin-edit-c05", group: "관리자 기업 수정", title: "C05 미인증(신원 직접 수정)", account: "admin", path: "/admin/companies/5/edit" },
   { id: "admin-new", group: "관리자 기업 등록", title: "작성", account: "admin", path: "/admin/companies/new" },
+  // ── 관리자 회원 목록 (조회마다 감사 로그 1행이 쌓인다) ──
+  { id: "admin-users", group: "관리자 회원 목록", title: "전체", account: "admin", path: "/admin/users" },
+  { id: "admin-users-page2", group: "관리자 회원 목록", title: "범위 밖 페이지(시드 7명) → 1페이지로", account: "admin", path: "/admin/users?page=2" },
+  { id: "admin-users-search", group: "관리자 회원 목록", title: "검색 owner", account: "admin", path: "/admin/users?q=owner" },
+  { id: "admin-users-noresult", group: "관리자 회원 목록", title: "검색 결과 없음", account: "admin", path: "/admin/users?q=zzzz-no-such-user" },
+  { id: "admin-users-too-long", group: "관리자 회원 목록", title: "검색어 100자 초과(400)", account: "admin", path: `/admin/users?q=${"a".repeat(101)}` },
+  { id: "admin-users-member", group: "관리자 회원 목록", title: "MEMBER 접근", account: "owner1", path: "/admin/users" },
   {
     id: "admin-new-errors",
     group: "관리자 기업 등록",

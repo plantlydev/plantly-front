@@ -195,6 +195,11 @@ export const SCENARIOS = [
   { id: "my-page2", group: "내 기업 목록", title: "owner1 · 2페이지", account: "owner1", path: "/companies/my?page=2" },
   { id: "my-empty", group: "내 기업 목록", title: "빈 상태 (empty)", account: "empty", path: "/companies/my" },
 
+  // ── 즐겨찾기 ──
+  { id: "favorites", group: "즐겨찾기 목록", title: "owner1 · 1페이지", account: "owner1", path: "/companies/favorites" },
+  { id: "favorites-page2", group: "즐겨찾기 목록", title: "owner1 · 2페이지", account: "owner1", path: "/companies/favorites?page=2" },
+  { id: "favorites-empty", group: "즐겨찾기 목록", title: "빈 상태 (empty)", account: "empty", path: "/companies/favorites" },
+
   // ── 소유자 상세 ──
   { id: "manage-c01", group: "소유자 기업 상세", title: "C01 공개", account: "owner1", path: "/companies/1/manage" },
   { id: "manage-c02", group: "소유자 기업 상세", title: "C02 비공개", account: "owner1", path: "/companies/2/manage" },

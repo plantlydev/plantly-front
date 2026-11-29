@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { useSession } from "@/components/SessionProvider";
-import { OfficeIcon } from "@/components/icons";
+import { BookmarkIcon, OfficeIcon } from "@/components/icons";
 import { logout } from "@/lib/auth";
 
 /**
@@ -93,6 +93,18 @@ export default function HeaderNav() {
           >
             <OfficeIcon size={15} />
             <span className="hidden sm:inline">내 기업</span>
+          </Link>
+          {/* 내 기업과 같은 모양. 둘이 나란히 서므로 지금 화면인 쪽만 칠한다. */}
+          <Link
+            href="/companies/favorites"
+            aria-label="즐겨찾기"
+            aria-current={pathname === "/companies/favorites" ? "page" : undefined}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm whitespace-nowrap no-underline ${
+              pathname === "/companies/favorites" ? "bg-brand-100 font-medium text-brand" : "text-ink hover:text-brand"
+            }`}
+          >
+            <BookmarkIcon size={15} />
+            <span className="hidden sm:inline">즐겨찾기</span>
           </Link>
           {/* 이름을 누르면 내 계정(회원 탈퇴 입구)으로 간다. */}
           <Link

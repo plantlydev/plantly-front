@@ -190,6 +190,10 @@ export const SCENARIOS = [
     note: "서버가 거절한 경우의 안내 자리 — 응답은 가짜(실제로 가입하지 않는다)",
   },
 
+  // ── 404 (없는 주소) ──
+  { id: "not-found", group: "404·오류", title: "없는 주소", account: "anon", path: "/no-such-page" },
+  { id: "not-found-member", group: "404·오류", title: "없는 주소(로그인)", account: "owner1", path: "/companies/no/such/page" },
+
   // ── 내 기업 ──
   { id: "my", group: "내 기업 목록", title: "owner1 · 1페이지", account: "owner1", path: "/companies/my" },
   { id: "my-page2", group: "내 기업 목록", title: "owner1 · 2페이지", account: "owner1", path: "/companies/my?page=2" },

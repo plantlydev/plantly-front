@@ -352,6 +352,15 @@ export function ShieldIcon(props: IconProps) {
   );
 }
 
+/** 다시 시도 — 오류 화면 */
+export function RefreshIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6" />
+    </Svg>
+  );
+}
+
 /** 로그인해야 보이는 값 — 자물쇠 */
 export function LockIcon(props: IconProps) {
   return (

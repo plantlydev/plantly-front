@@ -15,14 +15,13 @@ import {
   UsersIcon,
   WarningIcon,
 } from "@/components/icons";
-import { listAdminUsers } from "@/lib/admin";
+import { ADMIN_USERS_BASE as BASE, listAdminUsers, rememberAdminUsersList } from "@/lib/admin";
 import { ApiError } from "@/lib/api";
 import { formatDate } from "@/lib/register";
 import type { AdminUserSummary, PageResponse } from "@/types/api";
 
 const PAGE_SIZE = 30;
 const KEYWORD_MAX = 100;
-const BASE = "/admin/users";
 
 // 표처럼 보이지만 <table> 이 아니다 — 행 전체가 상세로 가는 링크라 <tr> 대신 행마다 <Link> 하나를 격자로 그린다.
 // 머리 줄과 행이 같은 열 정의를 써야 줄이 맞는다.
@@ -67,6 +66,11 @@ export default function AdminUsers() {
       router.replace(`/login?next=${encodeURIComponent(here)}`);
     }
   }, [loading, user, router, searchParams]);
+
+  // 상세의 "목록으로"가 이 검색·이 장으로 돌아오게 지금 주소를 기억해 둔다(lib/admin.ts 주석).
+  useEffect(() => {
+    if (isAdmin) rememberAdminUsersList(urlFor(keyword, page));
+  }, [isAdmin, keyword, page]);
 
   // 다시 받는 동안에도 지금 목록을 지우지 않는다 — 페이지를 넘길 때 표가 스켈레톤으로 깜빡이지 않게.
   useEffect(() => {

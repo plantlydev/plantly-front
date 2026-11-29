@@ -361,6 +361,16 @@ export function RefreshIcon(props: IconProps) {
   );
 }
 
+/** 없는 회원 — 관리자 회원 상세의 404 */
+export function UserXIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 21c1-4 4-6 8-6s7 2 8 6M17 4l4 4M21 4l-4 4" />
+    </Svg>
+  );
+}
+
 /** 회원 여럿 — 관리자 회원 목록의 빈 상태 */
 export function UsersIcon(props: IconProps) {
   return (

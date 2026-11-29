@@ -505,6 +505,26 @@ export type AdminUserSummary = {
   userStatus: UserStatus;
 };
 
+/** 가입 경로. 소셜 연결에서 도출한다 — 연결이 없으면 자체 가입(EMAIL) */
+export type SignupMethod = "EMAIL" | "NAVER" | "GOOGLE";
+
+/** 관리자 회원 상세(`GET /admin/users/{id}`). 조회 전용 */
+export type AdminUserDetail = {
+  id: number;
+  email: string;
+  name: string;
+  nickname: string | null;
+  phone: string | null;
+  userStatus: UserStatus;
+  userRole: UserRole;
+  /** 탈퇴 회원은 null — 탈퇴 때 소셜 연결이 지워져 알 수 없다 */
+  signupMethod: SignupMethod | null;
+  createdAt: string; // ISO-8601 LocalDateTime
+  updatedAt: string | null;
+  /** 탈퇴 회원만 값이 있다 */
+  deletedAt: string | null;
+};
+
 /**
  * 관리자 회원 목록 조건. keyword 는 이메일 또는 이름 부분일치(대소문자 무시, 최대 100자) — 비우면 전체.
  * 정렬은 가입 최신순 고정이다.

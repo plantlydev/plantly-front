@@ -19,18 +19,19 @@ export const ROLE_LABELS: Record<UserRole, string> = {
   MEMBER: "회원",
 };
 
-/** `soft` 는 상세 화면 머리처럼 "정상"도 배지로 세울 때 쓴다(목록에서는 점만). */
+/** `soft` 는 상세 화면 머리처럼 "정상"도 배지로 세울 때 쓴다(목록에서는 점만). 배지 여백도 조금 넓다. */
 export function StatusBadge({ status, soft = false }: { status: UserStatus; soft?: boolean }) {
+  const pad = soft ? "px-[9px] py-[3px]" : "px-2 py-0.5";
   if (status === "SUSPENDED") {
     return (
-      <span className="inline-flex items-center rounded-md border border-warn-line bg-warn-soft px-2 py-0.5 text-[13px] font-medium whitespace-nowrap text-warn-ink">
+      <span className={`inline-flex items-center rounded-md border border-warn-line bg-warn-soft text-[13px] font-medium whitespace-nowrap text-warn-ink ${pad}`}>
         {STATUS_LABELS.SUSPENDED}
       </span>
     );
   }
   if (status === "WITHDRAWN") {
     return (
-      <span className="inline-flex items-center rounded-md border border-ink/12 bg-ink/5 px-2 py-0.5 text-[13px] font-medium whitespace-nowrap text-ink/60">
+      <span className={`inline-flex items-center rounded-md border border-ink/12 bg-ink/5 text-[13px] font-medium whitespace-nowrap text-ink/60 ${pad}`}>
         {STATUS_LABELS.WITHDRAWN}
       </span>
     );
@@ -38,7 +39,7 @@ export function StatusBadge({ status, soft = false }: { status: UserStatus; soft
   return (
     <span
       className={`inline-flex items-center gap-1.5 text-[13px] font-medium whitespace-nowrap ${
-        soft ? "rounded-md bg-brand-100 px-2 py-0.5 text-brand-700" : ""
+        soft ? `rounded-md border border-brand-300 bg-brand-100 text-brand-800 ${pad}` : ""
       }`}
     >
       <span aria-hidden className="size-[7px] rounded-full bg-brand" />

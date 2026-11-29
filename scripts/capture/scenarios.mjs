@@ -48,6 +48,7 @@ const socialLoginError = (id, title, code) => ({
 });
 
 const PENDING = "**/api/v1/auth/social/pending";
+const WITHDRAWAL = "**/api/v1/users/me/withdrawal";
 
 /** 소셜 가입 대기 응답(GET /auth/social/pending). 동의 항목은 백엔드 ConsentType 순서·필수 여부 그대로 */
 const pending = (provider, name) => ({
@@ -203,6 +204,54 @@ export const SCENARIOS = [
   { id: "favorites", group: "즐겨찾기 목록", title: "owner1 · 1페이지", account: "owner1", path: "/companies/favorites" },
   { id: "favorites-page2", group: "즐겨찾기 목록", title: "owner1 · 2페이지", account: "owner1", path: "/companies/favorites?page=2" },
   { id: "favorites-empty", group: "즐겨찾기 목록", title: "빈 상태 (empty)", account: "empty", path: "/companies/favorites" },
+
+  // ── 내 계정 ──
+  { id: "account", group: "내 계정", title: "owner1", account: "owner1", path: "/account" },
+  { id: "account-edit", group: "내 정보 수정", title: "처음 연 상태(저장 꺼짐)", account: "owner1", path: "/account/edit" },
+  {
+    id: "account-edit-errors",
+    group: "내 정보 수정",
+    title: "화면 검사 오류(닉네임 1자 · 휴대폰 자릿수)",
+    account: "owner1",
+    path: "/account/edit",
+    action: async (page) => {
+      await page.fill("#nickname", "a");
+      await page.fill("#phone", "010-12");
+      await page.getByRole("button", { name: "저장" }).click();
+    },
+    note: "화면이 먼저 막아 요청은 나가지 않는다",
+  },
+  {
+    id: "account-edit-clear",
+    group: "내 정보 수정",
+    title: "닉네임 비우기(저장 켜짐)",
+    account: "owner1",
+    path: "/account/edit",
+    action: (page) => page.fill("#nickname", ""),
+    note: "비운 칸은 \"\" 로 보내 지운다 — 누르지는 않는다",
+  },
+  {
+    id: "withdraw",
+    group: "회원 탈퇴",
+    title: "확인 화면(네이버 · 기업 2곳 · 초안 1건)",
+    account: "owner1",
+    path: "/account/withdraw",
+    mocks: { [WITHDRAWAL]: { method: "GET", ...ok({ ownedCompanyCount: 2, draftCount: 1, provider: "NAVER" }) } },
+    note: "미리보기 응답은 가짜 — 시드 계정에는 소셜 연결이 없다",
+  },
+  {
+    id: "withdraw-returned-error",
+    group: "회원 탈퇴",
+    title: "본인 확인 불일치로 돌아옴",
+    account: "owner1",
+    path: "/account/withdraw?error=WITHDRAWAL_REAUTH_MISMATCH",
+    mocks: { [WITHDRAWAL]: { method: "GET", ...ok({ ownedCompanyCount: 2, draftCount: 1, provider: "NAVER" }) } },
+    note: "백엔드 콜백이 ?error= 로 돌려보낸 상태. 미리보기 응답은 가짜",
+  },
+  { id: "withdraw-no-social", group: "회원 탈퇴", title: "소셜 연결 없음(실제 응답)", account: "owner1", path: "/account/withdraw" },
+  { id: "withdraw-admin", group: "회원 탈퇴", title: "관리자 계정(실제 응답)", account: "admin", path: "/account/withdraw" },
+  { id: "withdrawn", group: "탈퇴 완료", title: "완료", account: "anon", path: "/withdrawn" },
+  { id: "withdrawn-unlink-failed", group: "탈퇴 완료", title: "네이버 연동 해제 실패", account: "anon", path: "/withdrawn?unlinkFailed=NAVER" },
 
   // ── 소유자 상세 ──
   { id: "manage-c01", group: "소유자 기업 상세", title: "C01 공개", account: "owner1", path: "/companies/1/manage" },

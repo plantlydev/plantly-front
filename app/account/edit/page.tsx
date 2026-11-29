@@ -13,6 +13,7 @@ import {
   changedFields,
   formOf,
   updateMyProfile,
+  validate,
 } from "@/lib/profile";
 import type { ProfileResponse } from "@/types/api";
 
@@ -20,7 +21,7 @@ const PATH = "/account/edit";
 
 /**
  * 내 정보 수정. 이름·닉네임·휴대폰만 고친다(이메일은 로그인 수단이라 여기서 바꾸지 않는다).
- * 보내는 값은 lib/profile.ts 주석 — 바꾼 필드만 보낸다.
+ * 보내는 값과 검사 규칙은 lib/profile.ts 주석 — 바꾼 필드만 보내고, 입력 검사는 화면이 한다.
  */
 export default function AccountEditPage() {
   const router = useRouter();
@@ -52,7 +53,7 @@ function EditForm({ user }: { user: ProfileResponse }) {
 
   function update(field: ProfileField, value: string) {
     setForm((prev) => ({ ...prev, [field]: value }));
-    // 고친 칸의 오류는 지운다.
+    // 고친 칸의 오류는 지운다 — 다시 검사는 저장할 때 한다.
     setErrors((prev) => ({ ...prev, [field]: undefined }));
   }
 
@@ -60,8 +61,10 @@ function EditForm({ user }: { user: ProfileResponse }) {
     event.preventDefault();
     if (!changed || submitting) return;
 
-    setErrors({});
+    const found = validate(body);
+    setErrors(found);
     setError("");
+    if (Object.keys(found).length > 0) return;
 
     setSubmitting(true);
     try {
@@ -75,7 +78,7 @@ function EditForm({ user }: { user: ProfileResponse }) {
         return;
       }
       if (e instanceof ApiError && e.errors.length > 0) {
-        // 검증 실패 — 서버 문구를 해당 칸에 띄운다.
+        // 화면 검사와 서버 규칙이 어긋났을 때의 안전망 — 서버 문구를 해당 칸에 띄운다.
         const fromServer: ProfileErrors = {};
         for (const v of e.errors) {
           if (v.field === "name" || v.field === "nickname" || v.field === "phone") {

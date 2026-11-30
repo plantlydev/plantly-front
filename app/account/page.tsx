@@ -57,7 +57,7 @@ export default function AccountPage() {
         </Link>
 
         <div className="mt-10 border-t border-line pt-5">
-          <Link href="/account/withdraw" className="text-[13px] text-muted underline">
+          <Link href="/account/withdraw" className="btn btn-primary">
             회원 탈퇴
           </Link>
         </div>

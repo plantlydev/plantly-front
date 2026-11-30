@@ -25,7 +25,7 @@ import {
 } from "@/lib/admin";
 import type { AdminCompanyQuery, AdminCompanySummary, PageResponse } from "@/types/api";
 
-const PAGE_SIZE = 20;
+const PAGE_SIZE = 24;
 const BASE = "/admin/companies";
 
 /** 목록 위 필터 칩. 서버 필터(불리언 3-상태) 중 운영에서 자주 찾는 셋만 꺼냈다 */

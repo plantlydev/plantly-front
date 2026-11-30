@@ -12,7 +12,7 @@ import { BookmarkIcon, SearchIcon } from "@/components/icons";
 import { getMyFavorites } from "@/lib/companies";
 import type { CompanySummary, PageResponse } from "@/types/api";
 
-const PAGE_SIZE = 20;
+const PAGE_SIZE = 24;
 const BASE = "/companies/favorites";
 
 /**

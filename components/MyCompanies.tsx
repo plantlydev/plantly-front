@@ -20,7 +20,7 @@ import { changeVisibility, deleteCompany, deleteDraft, getMyCompanies, listDraft
 import { formatBusinessNumber, relativeTime } from "@/lib/register";
 import type { CompanyDraftSummary, CompanySummary, PageResponse } from "@/types/api";
 
-const PAGE_SIZE = 20;
+const PAGE_SIZE = 24;
 
 type Confirm =
   | { kind: "private"; company: CompanySummary }

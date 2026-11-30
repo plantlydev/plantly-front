@@ -51,16 +51,23 @@ export default function HeaderNav() {
       <span className="hidden cursor-not-allowed text-sm whitespace-nowrap text-muted md:inline">
         카테고리
       </span>
-      {/* 비로그인이면 등록 화면이 로그인으로 보냈다가 돌려보낸다(여기서 갈라 두지 않는다). */}
-      <Link
-        href="/companies/new"
-        aria-current={pathname === "/companies/new" ? "page" : undefined}
-        className={`hidden text-sm whitespace-nowrap no-underline md:inline ${
-          pathname === "/companies/new" ? "font-medium text-brand" : "text-ink"
-        }`}
-      >
-        기업정보 등록
-      </Link>
+      {/*
+        로그인 전에만 보인다. 로그인하면 "내 기업" 화면의 [새 기업 등록]이 같은 길이라 메뉴가 겹친다.
+        비로그인 방문자에게는 "내 기업"이 없고 메인에도 등록 링크가 없어, 이게 등록으로 가는 유일한 길이다.
+        누르면 등록 화면이 로그인으로 보냈다가 돌려보낸다. 세션 확인 중(loading)에는 그리지 않는다 —
+        로그인한 사람에게 잠깐 보였다 사라지면 메뉴 줄이 튄다.
+      */}
+      {!loading && !user && (
+        <Link
+          href="/companies/new"
+          aria-current={pathname === "/companies/new" ? "page" : undefined}
+          className={`hidden text-sm whitespace-nowrap no-underline md:inline ${
+            pathname === "/companies/new" ? "font-medium text-brand" : "text-ink"
+          }`}
+        >
+          기업정보 등록
+        </Link>
+      )}
 
       {/*
         첫 확인이 끝나기 전에는 자리만 잡아 둔다. "로그인"을 먼저 그렸다가 이름으로 바꾸면

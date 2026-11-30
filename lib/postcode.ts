@@ -8,7 +8,7 @@
  * 화면을 열기만 하고 주소를 안 바꾸는 사람(이어쓰기)까지 외부 스크립트를 받게 하지 않으려고.
  */
 
-const SCRIPT_URL = "https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js";
+const SCRIPT_URL = "https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js";
 
 export type PostcodeResult = {
   postalCode: string;

@@ -8,6 +8,17 @@ import type { NextConfig } from "next";
 const BACKEND_ORIGIN = process.env.BACKEND_ORIGIN ?? "http://localhost:8080";
 
 const nextConfig: NextConfig = {
+  // 운영 이미지(Dockerfile)용. next build 가 실행에 필요한 파일만 .next/standalone 에 모아 `node server.js` 로 뜨게 한다.
+  // next dev 에는 영향이 없다. 주의: rewrites 는 이 빌드 때 계산되어 박히므로 BACKEND_ORIGIN 은 빌드 인자로 준다.
+  output: "standalone",
+  experimental: {
+    // rewrites 프록시가 백엔드로 넘기는 요청 본문의 상한. Next 는 기본 10MB 를 넘는 본문을 잘라서 넘기고
+    // (Content-Length 는 그대로라 백엔드는 나머지를 기다리다 끊긴다), 그 결과 9.99MB·10MB 이미지 업로드가
+    // 빈 500 으로 실패했다(실측). 백엔드 요청 상한 = 파일 상한(app.upload.max-file-size, 기본 10MB) + 1MB 와
+    // 같은 값으로 둔다. 둘 다 1024 단위라 "11mb" = 11,534,336 바이트로 일치한다.
+    // 백엔드 파일 상한을 바꾸면 이 값도 (새 상한 + 1MB) 로 함께 바꾼다 — 작으면 위 증상이 돌아온다.
+    proxyClientMaxBodySize: "11mb",
+  },
   async rewrites() {
     return [
       {

@@ -8,6 +8,9 @@ import type { NextConfig } from "next";
 const BACKEND_ORIGIN = process.env.BACKEND_ORIGIN ?? "http://localhost:8080";
 
 const nextConfig: NextConfig = {
+  // 운영 이미지(Dockerfile)용. next build 가 실행에 필요한 파일만 .next/standalone 에 모아 `node server.js` 로 뜨게 한다.
+  // next dev 에는 영향이 없다. 주의: rewrites 는 이 빌드 때 계산되어 박히므로 BACKEND_ORIGIN 은 빌드 인자로 준다.
+  output: "standalone",
   async rewrites() {
     return [
       {
